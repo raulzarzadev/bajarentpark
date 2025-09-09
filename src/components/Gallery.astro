@@ -14,12 +14,12 @@ const normalized = (Array.isArray(items) ? items : [])
 
 <div id="gallery-root" class="gallery">
   <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-    {normalized.map((raw, idx) => {
+  {normalized.map((raw, idx) => {
       const item = raw as { src: string; alt: string };
       return (
       <button
         type="button"
-        class="group relative overflow-hidden rounded-xl aspect-square bg-gray-200 hover:shadow-lg transition-all duration-300 cursor-zoom-in"
+    class={`group relative overflow-hidden rounded-xl aspect-square bg-gray-200/60 hover:bg-gray-200 shadow-sm hover:shadow-xl transition-all duration-300 cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#4258C9] focus:ring-offset-white opacity-0 translate-y-2`} 
         data-index={idx}
         data-card
         aria-label={"Abrir " + item.alt}
@@ -93,6 +93,21 @@ const normalized = (Array.isArray(items) ? items : [])
       if (typeof dialog.close === 'function') dialog.close();
       else dialog.removeAttribute('open');
     };
+
+    // Animación de entrada
+    const reveal = () => {
+      const vh = window.innerHeight || 800;
+      cards.forEach((card, i) => {
+        const rect = card.getBoundingClientRect();
+        if (rect.top < vh - 40) {
+          card.style.transition = 'opacity 400ms ease, transform 400ms ease';
+          card.style.opacity = '1';
+          card.style.transform = 'translateY(0)';
+        }
+      });
+    };
+    reveal();
+    window.addEventListener('scroll', reveal, { passive: true });
 
     cards.forEach((card, i) => {
       const imgEl = card.querySelector('img');

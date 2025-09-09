@@ -28,12 +28,12 @@ const heroBg = (galleryItems[0]?.src) ?? '/images/SALTO%20AL%20VACIO%20(6).png';
 <Layout title="BajaBlast Adventure Park - Parque de Aventuras en La Paz, BCS">
   <main class="min-h-screen bg-gradient-to-br from-slate-50 to-gray-100">
     <!-- Hero Section -->
-    <section class="relative overflow-hidden">
+  <section class="relative overflow-hidden">
       <!-- Fondo con imagen + degradado -->
       <div class="absolute inset-0">
         <div id="hero-bg" class="absolute inset-0 bg-cover bg-center" style={`background-image: url('${heroBg}'); background-position: center 0px;`}></div>
         <div class="absolute inset-0 bg-gradient-to-br from-black/60 via-black/40 to-black/20"></div>
-      </div>
+  </div>
       <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div class="text-center">
           <h1 class="text-4xl md:text-6xl font-bold text-white mb-6 drop-shadow">
@@ -74,10 +74,23 @@ const heroBg = (galleryItems[0]?.src) ?? '/images/SALTO%20AL%20VACIO%20(6).png';
             >
               📸 Síguenos en Instagram
             </a>
+            <a 
+              href="#galeria"
+              class="inline-flex items-center bg-white/10 backdrop-blur text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-white/20 transition-colors duration-300 border border-white/20"
+            >
+              🎞️ Ver galería
+            </a>
           </div>
         </div>
       </div>
+      <!-- Wave inside hero -->
+      <div aria-hidden="true" class="pointer-events-none absolute bottom-[-1px] left-0 right-0">
+        <svg class="block w-full h-10 text-white" viewBox="0 0 1440 60" preserveAspectRatio="none" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0,32 C240,64 480,0 720,16 C960,32 1200,80 1440,48 L1440,60 L0,60 Z"></path>
+        </svg>
+      </div>
     </section>
+    
     <script is:inline>
       (() => {
         const el = document.getElementById('hero-bg');
@@ -108,7 +121,7 @@ const heroBg = (galleryItems[0]?.src) ?? '/images/SALTO%20AL%20VACIO%20(6).png';
     </script>
 
   <!-- Gallery Section -->
-  <section class="py-20 bg-white" id="galeria">
+  <section class="py-20 bg-white bg-[radial-gradient(ellipse_at_top,_rgba(66,88,201,0.06),_transparent_60%)]" id="galeria">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 class="text-3xl font-bold text-center text-gray-900 mb-4">
           Galería
