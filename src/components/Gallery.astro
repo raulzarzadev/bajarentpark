@@ -1,0 +1,127 @@
+---
+// Pequeña galería con lightbox. Recibe imágenes por props
+const { items = [] } = Astro.props;
+const normalized = (Array.isArray(items) ? items : [])
+  .map((it) => {
+    const src = typeof it === 'string' ? it : it && it.src;
+    if (!src) return null;
+    const base = src.split('/').pop() || '';
+    const alt = (typeof it === 'object' && it && it.alt) || base.replace(/\.[^.]+$/, '').replace(/[\-_]+/g, ' ').trim() || 'Foto';
+    return { src, alt };
+  })
+  .filter((x) => Boolean(x));
+---
+
+<div id="gallery-root" class="gallery">
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    {normalized.map((raw, idx) => {
+      const item = raw as { src: string; alt: string };
+      return (
+      <button
+        type="button"
+        class="group relative overflow-hidden rounded-xl aspect-square bg-gray-200 hover:shadow-lg transition-all duration-300 cursor-zoom-in"
+        data-index={idx}
+        data-card
+        aria-label={"Abrir " + item.alt}
+      >
+        <img
+          src={item.src}
+          alt={item.alt}
+          loading="lazy"
+          decoding="async"
+          class="h-full w-full object-cover transform group-hover:scale-105 transition-transform duration-300"
+        />
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+        <div class="pointer-events-none absolute bottom-0 left-0 right-0 p-3 text-white text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+          {item.alt}
+        </div>
+      </button>
+      );
+    })}
+  </div>
+
+  <!-- Lightbox -->
+  <dialog id="lightbox" class="backdrop:bg-black/70 p-0 rounded-xl max-w-[90vw] max-h-[90vh]">
+    <div class="relative bg-black">
+      <img id="lightbox-img" alt="Vista ampliada" class="max-h-[80vh] max-w-[90vw] object-contain select-none" />
+      <button id="lb-close" class="absolute top-2 right-2 bg-white/90 hover:bg-white text-gray-900 rounded-full p-2 shadow" aria-label="Cerrar">✕</button>
+      <button id="lb-prev" class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-gray-900 rounded-full p-2 shadow" aria-label="Anterior">‹</button>
+      <button id="lb-next" class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-gray-900 rounded-full p-2 shadow" aria-label="Siguiente">›</button>
+    </div>
+  </dialog>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.getElementById('gallery-root');
+    if (!root) return;
+
+    const cards = Array.from(root.querySelectorAll('[data-card]'));
+    const dialog = root.querySelector('#lightbox');
+    const img = root.querySelector('#lightbox-img');
+    const btnClose = root.querySelector('#lb-close');
+    const btnPrev = root.querySelector('#lb-prev');
+    const btnNext = root.querySelector('#lb-next');
+
+    if (!dialog || !img || !btnClose || !btnPrev || !btnNext) return;
+
+    let current = 0;
+    const sources = cards.map((c) => {
+      const image = c.querySelector('img');
+      return { src: (image && image.getAttribute('src')) || '', alt: (image && image.getAttribute('alt')) || '' };
+    });
+
+    const show = (index) => {
+      if (sources.length === 0) return;
+      if (index < 0) index = sources.length - 1;
+      if (index >= sources.length) index = 0;
+      current = index;
+      img.src = sources[current].src;
+      img.alt = sources[current].alt || 'Imagen';
+    };
+
+    const open = (index) => {
+      show(index);
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+    };
+
+    const close = () => {
+      if (typeof dialog.close === 'function') dialog.close();
+      else dialog.removeAttribute('open');
+    };
+
+    cards.forEach((card, i) => {
+      const imgEl = card.querySelector('img');
+      if (imgEl) {
+        imgEl.addEventListener('error', () => {
+          // Oculta la tarjeta si la imagen no carga
+          card.classList.add('hidden');
+        });
+      }
+      card.addEventListener('click', () => open(i));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') open(i);
+      });
+    });
+
+    btnClose.addEventListener('click', close);
+    btnPrev.addEventListener('click', () => show(current - 1));
+    btnNext.addEventListener('click', () => show(current + 1));
+
+    dialog.addEventListener('click', (e) => {
+      // Cierra si se hace click en el backdrop
+      if (e.target === dialog) close();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!dialog.hasAttribute('open')) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+    });
+  })();
+</script>
