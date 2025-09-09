@@ -41,12 +41,19 @@ const normalized = (Array.isArray(items) ? items : [])
   </div>
 
   <!-- Lightbox -->
-  <dialog id="lightbox" class="backdrop:bg-black/70 p-0 rounded-xl max-w-[90vw] max-h-[90vh]">
-    <div class="relative bg-black">
-      <img id="lightbox-img" alt="Vista ampliada" class="max-h-[80vh] max-w-[90vw] object-contain select-none" />
-      <button id="lb-close" class="absolute top-2 right-2 bg-white/90 hover:bg-white text-gray-900 rounded-full p-2 shadow" aria-label="Cerrar">✕</button>
-      <button id="lb-prev" class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-gray-900 rounded-full p-2 shadow" aria-label="Anterior">‹</button>
-      <button id="lb-next" class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-gray-900 rounded-full p-2 shadow" aria-label="Siguiente">›</button>
+  <dialog 
+    id="lightbox" 
+    aria-modal="true"
+    class="backdrop:bg-black/70 p-0 m-0 fixed inset-0 w-full h-full bg-transparent"
+  >
+    <!-- Wrapper para centrar el contenido -->
+  <div id="lb-overlay" class="flex items-center justify-center w-full h-full p-4">
+      <div class="relative bg-black rounded-xl shadow-2xl overflow-hidden">
+        <img id="lightbox-img" alt="Vista ampliada" class="max-h-[80vh] max-w-[90vw] object-contain select-none" />
+        <button id="lb-close" class="absolute top-2 right-2 bg-white/90 hover:bg-white text-gray-900 rounded-full p-2 shadow" aria-label="Cerrar">✕</button>
+        <button id="lb-prev" class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-gray-900 rounded-full p-2 shadow" aria-label="Anterior">‹</button>
+        <button id="lb-next" class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-gray-900 rounded-full p-2 shadow" aria-label="Siguiente">›</button>
+      </div>
     </div>
   </dialog>
 </div>
@@ -58,12 +65,13 @@ const normalized = (Array.isArray(items) ? items : [])
 
     const cards = Array.from(root.querySelectorAll('[data-card]'));
     const dialog = root.querySelector('#lightbox');
-    const img = root.querySelector('#lightbox-img');
+  const img = root.querySelector('#lightbox-img');
     const btnClose = root.querySelector('#lb-close');
     const btnPrev = root.querySelector('#lb-prev');
     const btnNext = root.querySelector('#lb-next');
+  const overlay = root.querySelector('#lb-overlay');
 
-    if (!dialog || !img || !btnClose || !btnPrev || !btnNext) return;
+  if (!dialog || !img || !btnClose || !btnPrev || !btnNext || !overlay) return;
 
     let current = 0;
     const sources = cards.map((c) => {
@@ -127,9 +135,12 @@ const normalized = (Array.isArray(items) ? items : [])
     btnPrev.addEventListener('click', () => show(current - 1));
     btnNext.addEventListener('click', () => show(current + 1));
 
+    // Cerrar al hacer click en el fondo del <dialog> o en el overlay flexible
     dialog.addEventListener('click', (e) => {
-      // Cierra si se hace click en el backdrop
       if (e.target === dialog) close();
+    });
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) close();
     });
 
     window.addEventListener('keydown', (e) => {
